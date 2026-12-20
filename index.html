@@ -309,10 +309,11 @@
       </button>
     </div>
   </nav>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
   <script>
     // ==================== DADOS DO CATÁLOGO ====================
-    const NOVELAS = [
+    let NOVELAS = [
       // Romance
       {
         id: 'r1',
@@ -972,6 +973,41 @@ function buscarNovelasAproximadas(novelas, termoDigitado) {
       updateMyListBadge();
       render();
     });
+    const SUPABASE_URL = 'https://plxldjjvufchgxnxhsvl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBseGxkamp2dWZjaGd4bnhoc3ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0OTkzMzQsImV4cCI6MjEwMzA3NTMzNH0.UKtqZG-0gZVZeJduvN66Vh0tHSziMsCQM4WkmDCGoKQ';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function carregarNovelasDoSupabase() {
+  const { data, error } = await sb
+    .from('novelas')
+    .select('*')
+    .eq('ativa', true)
+    .order('id', { ascending: false });
+
+  if (error) {
+    console.error('Erro ao carregar novelas do Supabase:', error);
+    return;
+  }
+
+  if (data && data.length > 0) {
+    NOVELAS = data.map(n => ({
+      id: String(n.id),
+      category: n.categoria || 'Romance',
+      title: n.titulo,
+      price: Number(n.preco || 5.90),
+      duration: n.duracao || '',
+      audio: n.tipo || 'DUBLADO',
+      bestseller: false,
+      cover: n.capa_url || '',
+      link: n.canal_link || '',
+      gradient: 'linear-gradient(160deg, #1d263b 0%, #3a1c36 55%, #0b0d12 100%)',
+      accent: '#ff2a85'
+    }));
+    if (typeof render === 'function') render();
+  }
+}
+
+carregarNovelasDoSupabase();
   </script>
 </body>
 </html>
