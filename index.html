@@ -594,8 +594,8 @@ function distanciaLevenshtein(a, b) {
 function buscarNovelasAproximadas(novelas, termoDigitado) {
   const busca = normalizarTexto(termoDigitado);
   if (!busca) return novelas;
-  const palavrasBusca = busca.split(/\s+/).filter(Boolean);
-
+  const palavrasBusca = busca.split(/\s+/).filter(p => p.length > 2);
+if (!palavrasBusca.length) return novelas;
   return novelas
     .map(n => {
       const tituloNorm = normalizarTexto(n.title || '');
