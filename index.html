@@ -136,6 +136,7 @@
         </div>
       </div>
     </header>
+    <div id="banner-container" class="px-4 pt-4 space-y-3"></div>
 
     <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
     <main id="main-content" class="flex-1 px-4 pt-4 space-y-6">
@@ -1013,6 +1014,29 @@ async function carregarNovelasDoSupabase() {
 }
 
 carregarNovelasDoSupabase();
+    async function carregarBannersDoSupabase() {
+  const { data, error } = await sb
+    .from('banners')
+    .select('*')
+    .eq('ativo', true)
+    .order('ordem', { ascending: true });
+
+  if (error) {
+    console.error('Erro ao carregar banners do Supabase:', error);
+    return;
+  }
+
+  const container = document.getElementById('banner-container');
+  if (!container || !data || data.length === 0) return;
+
+  container.innerHTML = data.map(b => `
+    <a href="${b.link || '#'}" ${b.link ? 'target="_blank"' : ''} class="block w-full rounded-2xl overflow-hidden shadow-lg border border-white/10">
+      <img src="${b.imagem_url || b.url || b.capa_url}" alt="${b.titulo || 'Banner'}" class="w-full h-44 object-cover" />
+    </a>
+  `).join('');
+}
+
+carregarBannersDoSupabase();
   </script>
 </body>
 </html>
