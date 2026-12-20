@@ -619,7 +619,7 @@ function buscarNovelasAproximadas(novelas, termoDigitado) {
       }
       return { novela: n, score: (pontos / palavrasBusca.length) * 100 };
     })
-    .filter(item => item.score >= 45)
+   .filter(item => item.score >= 70)
     .sort((a, b) => b.score - a.score)
     .map(item => item.novela);
 }
