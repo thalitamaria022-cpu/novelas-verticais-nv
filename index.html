@@ -568,15 +568,66 @@
     }
 
     // ==================== RENDERIZAÇÃO DAS TELAS ====================
+   function normalizarTexto(texto = '') {
+  return String(texto)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function distanciaLevenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const custo = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + custo);
+    }
+  }
+  return dp[m][n];
+}
+
+function buscarNovelasAproximadas(novelas, termoDigitado) {
+  const busca = normalizarTexto(termoDigitado);
+  if (!busca) return novelas;
+  const palavrasBusca = busca.split(/\s+/).filter(Boolean);
+
+  return novelas
+    .map(n => {
+      const tituloNorm = normalizarTexto(n.title || '');
+      const categoriaNorm = normalizarTexto(n.category || '');
+      if (tituloNorm.includes(busca) || categoriaNorm.includes(busca)) {
+        return { novela: n, score: 100 };
+      }
+      const palavrasTitulo = tituloNorm.split(/\s+/);
+      let pontos = 0;
+      for (const pb of palavrasBusca) {
+        let melhor = 0;
+        for (const pt of palavrasTitulo) {
+          if (pt.includes(pb) || pb.includes(pt)) {
+            melhor = Math.max(melhor, 0.9);
+            continue;
+          }
+          const sim = 1 - distanciaLevenshtein(pb, pt) / Math.max(pb.length, pt.length);
+          if (sim > melhor) melhor = sim;
+        }
+        pontos += melhor;
+      }
+      return { novela: n, score: (pontos / palavrasBusca.length) * 100 };
+    })
+    .filter(item => item.score >= 45)
+    .sort((a, b) => b.score - a.score)
+    .map(item => item.novela);
+}
     function render() {
       const main = document.getElementById('main-content');
 
       // Se houver busca ativa, exibe resultados em grade
       if (searchQuery.trim() !== '') {
-        const filtered = NOVELAS.filter(n =>
-          n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          n.category.toLowerCase().includes(searchQuery.toLowerCase())
-        );
+        const filtered = buscarNovelasAproximadas(NOVELAS, searchQuery);
 
         main.innerHTML = `
           <section>
