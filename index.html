@@ -863,9 +863,13 @@ if (!palavrasBusca.length) return novelas;
       document.getElementById('modal-novel-price').textContent = formatPrice(novel.price);
 
       const cover = document.getElementById('modal-novel-cover');
-      cover.style.background = novel.gradient;
-      cover.textContent = novel.title;
-
+     if (novel.cover) {
+  cover.style.background = `url('${novel.cover}') center/cover no-repeat`;
+  cover.textContent = '';
+} else {
+  cover.style.background = novel.gradient;
+  cover.textContent = novel.title;
+}
       const modal = document.getElementById('checkout-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
